@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ post['title'] }} - CatBlog{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <article class="card mb-4">
+            <div class="card-body">
+                <h1 class="card-title">{{ post['title'] }}</h1>
+                <div class="text-muted mb-3">
+                    <i class="bi bi-calendar"></i> {{ post['created'] }}
+                    <span class="ms-3">
+                        <i class="bi bi-chat-dots"></i> {{ post['comment_count'] }} 
+                        {% if post['comment_count'] % 10 == 1 and post['comment_count'] % 100 != 11 %} 
+                            комментарий
+                        {% elif post['comment_count'] % 10 in [2,3,4] and (post['comment_count'] % 100 < 10 or post['comment_count'] % 100 > 20) %} 
+                            комментария
+                        {% else %} 
+                            комментариев
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="card-text mb-4" style="white-space: pre-wrap;">{{ post['content'] }}</div>
+                
+                <!-- Like/Dislike Buttons -->
+                <div class="d-flex gap-2 mb-4">
+                    <form action="{{ url_for('like_post', post_id=post['id'], like_type='like') }}" method="POST" style="display: inline;">
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-hand-thumbs-up"></i> Понравилось ({{ post['likes_count'] }})
+                        </button>
+                    </form>
+                    <form action="{{ url_for('like_post', post_id=post['id'], like_type='dislike') }}" method="POST" style="display: inline;">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-hand-thumbs-down"></i> Не понравилось ({{ post['dislikes_count'] }})
+                        </button>
+                    </form>
+                </div>
+                
+                <a href="{{ url_for('edit', id=post['id']) }}" class="btn btn-warning">Редактировать</a>
+            </div>
+        </article>
+        
+        <!-- Comments Section -->
+        <section class="mb-4">
+            <h3>Комментарии ({{ post['comment_count'] }})</h3>
+            
+            {% if comments %}
+                {% for comment in comments %}
+                    {{ render_comment(comment, post, anti_spam_question, anti_spam_answer, 0) }}
+                {% endfor %}
+            {% else %}
+                <div class="alert alert-info">Комментариев пока нет. Будьте первым!</div>
+            {% endif %}
+        </section>
+        
+        <!-- Add Comment Form -->
+        <section class="card">
+            <div class="card-body">
+                <h4>Комментировать</h4>
+                <form action="{{ url_for('add_comment', post_id=post['id']) }}" method="POST">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="author_name" class="form-label">Имя *</label>
+                            <input type="text" class="form-control" id="author_name" name="author_name" 
+                                   value="{{ request.form.author_name if request.form.author_name }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="author_email" class="form-label">Email *</label>
+                            <input type="email" class="form-control" id="author_email" name="author_email" 
+                                   value="{{ request.form.author_email if request.form.author_email }}" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="content" class="form-label">Комментарий *</label>
+                        <textarea class="form-control" id="content" name="content" rows="4" required>{{ request.form.content if request.form.content }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="anti_spam" class="form-label">Анти-спам: {{ anti_spam_question }}</label>
+                        <input type="text" class="form-control" id="anti_spam" name="anti_spam" placeholder="Введите ответ" required>
+                        <input type="hidden" name="anti_spam_answer" value="{{ anti_spam_answer }}">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Отправить комментарий</button>
+                </form>
+            </div>
+        </section>
+    </div>
+</div>
+
+<script>
+function showReplyForm(commentId) {
+    // Скрываем все открытые формы
+    document.querySelectorAll('[id^="reply-form-"]').forEach(function(el) {
+        el.style.display = 'none';
+    });
+    // Показываем нужную форму
+    document.getElementById('reply-form-' + commentId).style.display = 'block';
+}
+
+function hideReplyForm(commentId) {
+    document.getElementById('reply-form-' + commentId).style.display = 'none';
+}
+</script>
+{% endblock %}
+
+{% macro render_comment(comment, post, anti_spam_question, anti_spam_answer, level) %}
+    {% set max_level = 5 %}
+    <div class="card mb-3 {% if level > 0 %}ms-4{% endif %}">
+        <div class="card-body">
+            <div class="d-flex justify-content-between">
+                <h6 class="card-subtitle mb-2 text-muted">
+                    <i class="bi bi-person-circle"></i> {{ comment['author_name'] }}
+                    {% if level > 0 %}
+                        <small class="text-muted ms-2">
+                            <i class="bi bi-reply-fill"></i> ответ
+                        </small>
+                    {% endif %}
+                </h6>
+                <small class="text-muted">{{ comment['created'] }}</small>
+            </div>
+            <p class="card-text">{{ comment['content'] }}</p>
+            
+            {% if level < max_level %}
+                <button class="btn btn-sm btn-outline-primary reply-btn" 
+                        onclick="showReplyForm('{{ comment['id'] }}')">
+                    Ответить
+                </button>
+                
+                <!-- Reply Form -->
+                <div id="reply-form-{{ comment['id'] }}" class="mt-3" style="display: none;">
+                    <form action="{{ url_for('add_comment', post_id=post['id']) }}" method="POST">
+                        <input type="hidden" name="parent_id" value="{{ comment['id'] }}">
+                        <input type="hidden" name="anti_spam_answer" value="{{ anti_spam_answer }}">
+                        <div class="row">
+                            <div class="col-md-6 mb-2">
+                                <input type="text" name="author_name" class="form-control form-control-sm" placeholder="Ваше имя" required>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <input type="email" name="author_email" class="form-control form-control-sm" placeholder="Ваш email" required>
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <textarea name="content" class="form-control form-control-sm" rows="2" placeholder="Напишите ответ..." required></textarea>
+                        </div>
+                        <div class="mb-2">
+                            <small class="text-muted">Анти-спам: {{ anti_spam_question }}</small>
+                            <input type="text" name="anti_spam" class="form-control form-control-sm" placeholder="Ваш ответ" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm">Ответить</button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="hideReplyForm('{{ comment['id'] }}')">Отменить</button>
+                    </form>
+                </div>
+            {% endif %}
+            
+            <!-- Display Replies Recursively -->
+            {% if comment.replies %}
+                {% for reply in comment.replies %}
+                    {{ render_comment(reply, post, anti_spam_question, anti_spam_answer, level + 1) }}
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+{% endmacro %}

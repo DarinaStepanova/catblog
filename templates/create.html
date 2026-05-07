@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}Создать пост - CatBlog{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h1>Создать новый пост</h1>
+        
+        <form method="post">
+            <div class="mb-3">
+                <label for="title" class="form-label">Заголовок *</label>
+                <input type="text" name="title" class="form-control" id="title" 
+                       placeholder="Введите заголовок" value="{{ request.form.title if request.form.title }}" required>
+            </div>
+            <div class="mb-3">
+                <label for="content" class="form-label">Контент *</label>
+                <textarea name="content" class="form-control" id="content" rows="10" 
+                          placeholder="Пишите текст публикации здесь..." required>{{ request.form.content if request.form.content }}</textarea>
+            </div>
+            <div class="mb-3">
+                <button type="submit" class="btn btn-primary">Создать</button>
+                <a href="{{ url_for('index') }}" class="btn btn-secondary">Отменить</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Редактировать пост - CatBlog{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h1>Редактировать пост</h1>
+        
+        <form method="post">
+            <div class="mb-3">
+                <label for="title" class="form-label">Заголовок *</label>
+                <input type="text" name="title" class="form-control" id="title" 
+                       value="{{ request.form.title if request.form.title else post['title'] }}" required>
+            </div>
+            <div class="mb-3">
+                <label for="content" class="form-label">Контент *</label>
+                <textarea name="content" class="form-control" id="content" rows="10" required>{{ request.form.content if request.form.content else post['content'] }}</textarea>
+            </div>
+            <div class="mb-3">
+                <button type="submit" class="btn btn-primary">Обновить</button>
+                <a href="{{ url_for('index') }}" class="btn btn-secondary">Отменить</a>
+            </div>
+        </form>
+        
+        <hr>
+        
+        <form action="{{ url_for('delete', id=post['id']) }}" method="POST">
+            <button type="submit" class="btn btn-danger" onclick="return confirm('Вы уверены, что хотите удалить этот пост?')">
+                Удалить публикацию
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

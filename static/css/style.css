@@ -1,0 +1,130 @@
+/* Custom styles for FlaskBlog */
+
+body {
+    background-color: #e6e2ed;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.bi-gitlab {
+    color: #dee2e6;
+    background-color: #dee2e6;
+}
+
+.bg-primary {
+    background-color: #542b95 !important;
+}
+
+h1{
+    color: #2d174f;
+}
+
+.btn {
+    border: 0;
+}
+
+.reply-btn {
+    color: #542b95;
+}
+    
+.reply-btn:hover {
+    background-color: #542b95; 
+}
+
+.reply-btn:active {
+    background-color: #6513ea7e !important;
+}
+
+.btn-primary{
+    background-color: #542b95;
+}
+
+.btn-primary:hover {
+    background-color: #6513ea;
+}
+
+.btn-primary:active {
+    background-color: #6513ea7e !important;
+}
+
+.btn-secondary {
+    background-color: #487bf2;
+}
+
+.btn-warning {
+    background-color: #ee8734;
+    color: white !important;
+}
+
+.btn-success {
+    background-color: #33d46e;
+}
+
+.btn-danger {
+    background-color: #eb3e5b;
+}
+
+.pagination {
+    
+    --bs-pagination-color: #542b95;
+    --bs-pagination-hover-color: #542b95;
+    --bs-pagination-focus-color: #542b95;
+    --bs-pagination-active-bg: #542b95;
+    --bs-pagination-active-border-color: rgb(84, 43, 149);
+    --bs-pagination-focus-box-shadow: 0 0 0 0.25rem rgba(84, 43, 149, 0.25);
+}
+
+.footer {
+    margin-top: auto;
+}
+
+.card {
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    transition: transform 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+.card-title a {
+    color: #542b95;
+}
+
+.card-title a:hover {
+    color: #6513ea;
+}
+
+.comment-card {
+    background-color: #f1f8ff;
+}
+
+.navbar {
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.pagination {
+    margin-bottom: 2rem;
+}
+
+.alert {
+    animation: fadeIn 0.5s;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+pre {
+    background-color: #f8f9fa;
+    padding: 1rem;
+    border-radius: 0.25rem;
+    border: 1px solid #dee2e6;
+}
+
+code {
+    color: #e74c3c;
+}

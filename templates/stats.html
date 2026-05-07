@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Статистика - CatBlog{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h1>Статистика сайта</h1>
+        
+        <div class="row row-cols-1 row-cols-md-2 g-4 mt-2">
+            <div class="col">
+                <div class="card text-white bg-primary">
+                    <div class="card-body">
+                        <h5 class="card-title">Посты</h5>
+                        <p class="card-text display-6">{{ stats.total_posts }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="card text-white bg-success">
+                    <div class="card-body">
+                        <h5 class="card-title">Комментарии</h5>
+                        <p class="card-text display-6">{{ stats.total_comments }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="card text-white bg-info">
+                    <div class="card-body">
+                        <h5 class="card-title">Подтвержденные комментарии</h5>
+                        <p class="card-text display-6">{{ stats.approved_comments }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="card text-white bg-warning">
+                    <div class="card-body">
+                        <h5 class="card-title">Комментарии на модерации</h5>
+                        <p class="card-text display-6">{{ stats.pending_comments }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="card text-white bg-success">
+                    <div class="card-body">
+                        <h5 class="card-title">Лайки</h5>
+                        <p class="card-text display-6">{{ stats.total_likes }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="card text-white bg-danger">
+                    <div class="card-body">
+                        <h5 class="card-title">Дизлайки</h5>
+                        <p class="card-text display-6">{{ stats.total_dislikes }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

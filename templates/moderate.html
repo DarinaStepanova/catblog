@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}Модерация комментариев - CatBlog{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-10">
+        <h1>Модерация комментариев</h1>
+        
+        {% if comments %}
+            <div class="alert alert-warning">
+                <strong>{{ comments|length }}</strong> ожидают подтверждения
+            </div>
+            
+            {% for comment in comments %}
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h6 class="card-subtitle mb-2 text-muted">
+                            Пост: <a href="{{ url_for('post', post_id=comment['post_id']) }}">{{ comment['post_title'] }}</a>
+                        </h6>
+                        <p><strong>{{ comment['author_name'] }}</strong> ({{ comment['author_email'] }}) - {{ comment['created'] }}</p>
+                        <p class="card-text">{{ comment['content'] }}</p>
+                        <div class="d-flex gap-2">
+                            <a href="{{ url_for('approve_comment', comment_id=comment['id']) }}" class="btn btn-success btn-sm">Подтвердить</a>
+                            <form action="{{ url_for('reject_comment', comment_id=comment['id']) }}" method="POST" style="display: inline;">
+                                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Отклонить и удалить этот комментарий?')">Отклонить</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="alert alert-success">Нет комментариев для обработки!</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
